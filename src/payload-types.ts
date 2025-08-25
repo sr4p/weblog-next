@@ -67,11 +67,12 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    categories: Category;
     pages: Page;
     posts: Post;
     media: Media;
-    categories: Category;
     users: User;
+    news: News;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -83,11 +84,12 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
-    categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    news: NewsSelect<false> | NewsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -140,6 +142,26 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: string;
+  title: string;
+  site: string;
+  parent?: (string | null) | Category;
+  breadcrumbs?:
+    | {
+        doc?: (string | null) | Category;
+        url?: string | null;
+        label?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -203,6 +225,7 @@ export interface Page {
   publishedAt?: string | null;
   slug?: string | null;
   slugLock?: boolean | null;
+  snLock?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -214,8 +237,14 @@ export interface Page {
 export interface Post {
   id: string;
   title: string;
-  heroImage?: (string | null) | Media;
-  content: {
+  shortName: string;
+  entryUrl?: string | null;
+  /**
+   * (Check this box for redirect entry to another page.)
+   */
+  redirect?: boolean | null;
+  summary?: string | null;
+  body: {
     root: {
       type: string;
       children: {
@@ -230,8 +259,55 @@ export interface Post {
     };
     [k: string]: unknown;
   };
-  relatedPosts?: (string | Post)[] | null;
+  coverImage?: (string | null) | Media;
   categories?: (string | Category)[] | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  entryDate?: string | null;
+  /**
+   * Date when this post should be automatically published
+   */
+  autoPublishDate?: string | null;
+  /**
+   * Date when this post should expire
+   */
+  expirationDate?: string | null;
+  /**
+   * Date when comments should be disabled
+   */
+  commentExpirationDate?: string | null;
+  selectCategories?: string | null;
+  populatedCategories?: {
+    id?: string | null;
+    name?: string | null;
+  };
+  author?: ('pattrapohn-attawin' | 'other-author') | null;
+  weblog?: ('news_2008' | 'general' | 'tech') | null;
+  makeEntrySticky?: boolean | null;
+  allowComments?: boolean | null;
+  dstActiveOnDateOfEntry?: boolean | null;
+  /**
+   * Enter tags separated by line breaks
+   */
+  customTags?: string | null;
+  searchAllSites?: boolean | null;
+  /**
+   * Use this field to freely enter tags for your entry. Separate each Tag with a line break.
+   */
+  tagField?: string | null;
   meta?: {
     title?: string | null;
     /**
@@ -240,16 +316,16 @@ export interface Post {
     image?: (string | null) | Media;
     description?: string | null;
   };
-  publishedAt?: string | null;
-  authors?: (string | User)[] | null;
-  populatedAuthors?:
-    | {
-        id?: string | null;
-        name?: string | null;
-      }[]
-    | null;
+  status: 'draft' | 'open' | 'closed';
+  Date?: {
+    publishedAt?: string | null;
+    createdAt?: string | null;
+    expirationAt?: string | null;
+  };
+  authors?: (string | null) | User;
   slug?: string | null;
   slugLock?: boolean | null;
+  snLock?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -345,27 +421,6 @@ export interface Media {
       filename?: string | null;
     };
   };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
- */
-export interface Category {
-  id: string;
-  title: string;
-  slug?: string | null;
-  slugLock?: boolean | null;
-  parent?: (string | null) | Category;
-  breadcrumbs?:
-    | {
-        doc?: (string | null) | Category;
-        url?: string | null;
-        label?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -736,6 +791,57 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "news".
+ */
+export interface News {
+  id: string;
+  title: string;
+  shortName?: string | null;
+  entryUrl?: string | null;
+  /**
+   * (Check this box for redirect entry to another page.)
+   */
+  redirect?: boolean | null;
+  summary: string;
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  coverImage?: (string | null) | Media;
+  categoriesContent?: (string | Category)[] | null;
+  status: 'draft' | 'open' | 'closed';
+  Date?: {
+    publishedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    expirationAt?: string | null;
+  };
+  authors?: (string | null) | User;
+  source?:
+    | {
+        name: string;
+        url: string;
+        type: 'raw' | 'image' | 'video';
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -908,6 +1014,10 @@ export interface PayloadLockedDocument {
   id: string;
   document?:
     | ({
+        relationTo: 'categories';
+        value: string | Category;
+      } | null)
+    | ({
         relationTo: 'pages';
         value: string | Page;
       } | null)
@@ -920,12 +1030,12 @@ export interface PayloadLockedDocument {
         value: string | Media;
       } | null)
     | ({
-        relationTo: 'categories';
-        value: string | Category;
-      } | null)
-    | ({
         relationTo: 'users';
         value: string | User;
+      } | null)
+    | ({
+        relationTo: 'news';
+        value: string | News;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -991,6 +1101,25 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  title?: T;
+  site?: T;
+  parent?: T;
+  breadcrumbs?:
+    | T
+    | {
+        doc?: T;
+        url?: T;
+        label?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
@@ -1036,6 +1165,7 @@ export interface PagesSelect<T extends boolean = true> {
   publishedAt?: T;
   slug?: T;
   slugLock?: T;
+  snLock?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1130,10 +1260,33 @@ export interface FormBlockSelect<T extends boolean = true> {
  */
 export interface PostsSelect<T extends boolean = true> {
   title?: T;
-  heroImage?: T;
-  content?: T;
-  relatedPosts?: T;
+  shortName?: T;
+  entryUrl?: T;
+  redirect?: T;
+  summary?: T;
+  body?: T;
+  coverImage?: T;
   categories?: T;
+  content?: T;
+  entryDate?: T;
+  autoPublishDate?: T;
+  expirationDate?: T;
+  commentExpirationDate?: T;
+  selectCategories?: T;
+  populatedCategories?:
+    | T
+    | {
+        id?: T;
+        name?: T;
+      };
+  author?: T;
+  weblog?: T;
+  makeEntrySticky?: T;
+  allowComments?: T;
+  dstActiveOnDateOfEntry?: T;
+  customTags?: T;
+  searchAllSites?: T;
+  tagField?: T;
   meta?:
     | T
     | {
@@ -1141,16 +1294,18 @@ export interface PostsSelect<T extends boolean = true> {
         image?: T;
         description?: T;
       };
-  publishedAt?: T;
-  authors?: T;
-  populatedAuthors?:
+  status?: T;
+  Date?:
     | T
     | {
-        id?: T;
-        name?: T;
+        publishedAt?: T;
+        createdAt?: T;
+        expirationAt?: T;
       };
+  authors?: T;
   slug?: T;
   slugLock?: T;
+  snLock?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1250,26 +1405,6 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories_select".
- */
-export interface CategoriesSelect<T extends boolean = true> {
-  title?: T;
-  slug?: T;
-  slugLock?: T;
-  parent?: T;
-  breadcrumbs?:
-    | T
-    | {
-        doc?: T;
-        url?: T;
-        label?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
@@ -1290,6 +1425,41 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "news_select".
+ */
+export interface NewsSelect<T extends boolean = true> {
+  title?: T;
+  shortName?: T;
+  entryUrl?: T;
+  redirect?: T;
+  summary?: T;
+  body?: T;
+  coverImage?: T;
+  categoriesContent?: T;
+  status?: T;
+  Date?:
+    | T
+    | {
+        publishedAt?: T;
+        createdAt?: T;
+        updatedAt?: T;
+        expirationAt?: T;
+      };
+  authors?: T;
+  source?:
+    | T
+    | {
+        name?: T;
+        url?: T;
+        type?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1666,6 +1836,10 @@ export interface TaskSchedulePublish {
       | ({
           relationTo: 'posts';
           value: string | Post;
+        } | null)
+      | ({
+          relationTo: 'news';
+          value: string | News;
         } | null);
     global?: string | null;
     user?: (string | null) | User;

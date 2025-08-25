@@ -21,6 +21,30 @@ export const Categories: CollectionConfig = {
       type: 'text',
       required: true,
     },
-    ...slugField(),
+    {
+      name: 'site',
+      type: 'text',
+      required: true,
+    },
+    // {
+    //   name: 'isActive',
+    //   label: 'Active',
+    //   type: 'radio',
+    //   options: [
+    //     {
+    //       label: 'Open',
+    //       value: 'open',
+    //     },
+    //     {
+    //       label: 'Close',
+    //       value: 'close',
+    //     },
+    //   ],
+    //   defaultValue: 'close',
+    //   admin: {
+    //     layout: 'horizontal',
+    //   },
+    // },
+    // ...slugField(),
   ],
 }

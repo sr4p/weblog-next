@@ -7,7 +7,10 @@ type Overrides = {
   checkboxOverrides?: Partial<CheckboxField>
 }
 
-type Slug = (fieldToUse?: string, overrides?: Overrides) => [TextField, CheckboxField]
+type Slug = (
+  fieldToUse?: string,
+  overrides?: Overrides,
+) => [TextField, CheckboxField, CheckboxField]
 
 export const slugField: Slug = (fieldToUse = 'title', overrides = {}) => {
   const { slugOverrides, checkboxOverrides } = overrides
@@ -21,6 +24,17 @@ export const slugField: Slug = (fieldToUse = 'title', overrides = {}) => {
       position: 'sidebar',
     },
     ...checkboxOverrides,
+  }
+
+  const checkBoxSnField: CheckboxField = {
+    name: 'snLock',
+    type: 'checkbox',
+    defaultValue: true,
+    admin: {
+      hidden: true,
+      position: 'sidebar',
+    },
+    // ...checkboxOverrides,
   }
 
   // @ts-expect-error - ts mismatch Partial<TextField> with TextField
@@ -49,5 +63,5 @@ export const slugField: Slug = (fieldToUse = 'title', overrides = {}) => {
     },
   }
 
-  return [slugField, checkBoxField]
+  return [slugField, checkBoxField, checkBoxSnField]
 }

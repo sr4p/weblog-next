@@ -1,3 +1,6 @@
+// import custom prototype payload
+import './payload.prototype'
+
 // storage-adapter-import-placeholder
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
 
@@ -16,6 +19,7 @@ import { Header } from './Header/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
+import { News } from './collections/News'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -61,8 +65,21 @@ export default buildConfig({
   editor: defaultLexical,
   db: mongooseAdapter({
     url: process.env.DATABASE_URI || '',
+    collation: {},
   }),
-  collections: [Pages, Posts, Media, Categories, Users],
+  onInit: (payload) => {
+    payload.InitRedis({
+      host: process.env.REDIS_HOST || 'localhost',
+      port: parseInt(process.env.REDIS_PORT || '6379'),
+    })
+    payload.InitSolr({
+      host: process.env.SOLR_HOST || 'localhost',
+      port: Number(process.env.SOLR_PORT || 80),
+      path: process.env.SOLR_PATH || '/solr',
+      solrVersion: Number(process.env.SOLR_VERSION || 8.0),
+    })
+  },
+  collections: [Categories, Pages, Posts, Media, Users, News],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer],
   plugins: [

@@ -10,6 +10,8 @@ import './index.scss'
 type SlugComponentProps = {
   fieldToUse: string
   checkboxFieldPath: string
+  skipLock?: boolean
+  skipBottonLock?: boolean
 } & TextFieldClientProps
 
 export const SlugComponent: React.FC<SlugComponentProps> = ({
@@ -18,6 +20,8 @@ export const SlugComponent: React.FC<SlugComponentProps> = ({
   checkboxFieldPath: checkboxFieldPathFromProps,
   path,
   readOnly: readOnlyFromProps,
+  skipLock = true,
+  skipBottonLock = true,
 }) => {
   const { label } = field
 
@@ -41,7 +45,7 @@ export const SlugComponent: React.FC<SlugComponentProps> = ({
   })
 
   useEffect(() => {
-    if (checkboxValue) {
+    if (!checkboxValue && skipLock) {
       if (targetFieldValue) {
         const formattedSlug = formatSlug(targetFieldValue)
 
@@ -72,9 +76,11 @@ export const SlugComponent: React.FC<SlugComponentProps> = ({
       <div className="label-wrapper">
         <FieldLabel htmlFor={`field-${path}`} label={label} />
 
-        <Button className="lock-button" buttonStyle="none" onClick={handleLock}>
-          {checkboxValue ? 'Unlock' : 'Lock'}
-        </Button>
+        {!skipBottonLock && (
+          <Button className="lock-button" buttonStyle="none" onClick={handleLock}>
+            {checkboxValue ? 'Unlock' : 'Lock'}
+          </Button>
+        )}
       </div>
 
       <TextInput

@@ -33,5 +33,7 @@ export const populateAuthors: CollectionAfterReadHook = async ({ doc, req, req: 
     }
   }
 
+  // console.log('return doc->', doc)
+  doc.custom = 'custom'
   return doc
 }
