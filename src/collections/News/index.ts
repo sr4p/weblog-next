@@ -152,6 +152,15 @@ export const News: CollectionConfig = {
       relationTo: 'media',
     },
     {
+      name: 'galleryImage',
+      label: 'Gallery',
+      type: 'upload',
+      admin: {},
+      hasMany: true,
+      maxRows: 100,
+      relationTo: 'media',
+    },
+    {
       name: 'categoriesContent',
       index: true,
       type: 'relationship',

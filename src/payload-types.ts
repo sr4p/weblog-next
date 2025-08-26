@@ -868,6 +868,7 @@ export interface News {
     [k: string]: unknown;
   };
   coverImage?: (string | null) | Media;
+  galleryImage?: (string | Media)[] | null;
   categoriesContent?: (string | Category)[] | null;
   categories?: (string | Category)[] | null;
   status: 'draft' | 'open' | 'closed';
@@ -1530,6 +1531,7 @@ export interface NewsSelect<T extends boolean = true> {
   summary?: T;
   body?: T;
   coverImage?: T;
+  galleryImage?: T;
   categoriesContent?: T;
   categories?: T;
   status?: T;
