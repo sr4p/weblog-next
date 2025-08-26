@@ -48,6 +48,9 @@ export const News: CollectionConfig = {
     authors: true,
   },
   admin: {
+    group: {
+      title: 'Site Content',
+    },
     // defaultColumns: ['title', 'slug', 'updatedAt', 'groupCategories'],
     livePreview: {
       url: ({ data, req }) => {
@@ -160,7 +163,9 @@ export const News: CollectionConfig = {
     },
     {
       name: 'categories',
-      type: 'ui',
+      type: 'relationship',
+      relationTo: 'categories',
+      hasMany: true,
       admin: {
         position: 'sidebar',
         components: {

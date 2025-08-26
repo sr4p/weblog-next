@@ -2,7 +2,6 @@ import type { CollectionConfig } from 'payload'
 
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
-import { slugField } from '@/fields/slug'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
@@ -13,7 +12,13 @@ export const Categories: CollectionConfig = {
     update: authenticated,
   },
   admin: {
+    // baseListFilter: () => ({ channel: { exists: true, not_equals: null } }),
+    defaultColumns: ['title'],
     useAsTitle: 'title',
+    // listSearchableFields: ['title', 'channel', 'slug'],
+    group: {
+      title: 'จัดการหมวดหมู่',
+    },
   },
   fields: [
     {
@@ -22,9 +27,41 @@ export const Categories: CollectionConfig = {
       required: true,
     },
     {
-      name: 'site',
-      type: 'text',
+      name: 'channel',
+      type: 'relationship',
+      relationTo: 'channels',
       required: true,
+      admin: {
+        allowEdit: false,
+        allowCreate: false,
+      },
+    },
+    {
+      name: 'parent',
+      type: 'text',
+      hidden: true,
+      required: false,
+    },
+    {
+      name: 'breadcrumbs',
+      type: 'array',
+      fields: [],
+      hidden: true,
+      required: false,
+    },
+    {
+      name: 'slug',
+      type: 'text',
+      admin: {},
+      hooks: {
+        beforeChange: [
+          ({ data, operation }) => {
+            return !data?.slug && operation === 'create'
+              ? data?.title?.toLowerCase().replace(/ /g, '-')
+              : data?.slug
+          },
+        ],
+      },
     },
     // {
     //   name: 'isActive',

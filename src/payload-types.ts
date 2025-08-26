@@ -67,6 +67,9 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    'access-permissions': AccessPermission;
+    'role-permissions': RolePermission;
+    channels: Channel;
     categories: Category;
     pages: Page;
     posts: Post;
@@ -84,6 +87,9 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    'access-permissions': AccessPermissionsSelect<false> | AccessPermissionsSelect<true>;
+    'role-permissions': RolePermissionsSelect<false> | RolePermissionsSelect<true>;
+    channels: ChannelsSelect<false> | ChannelsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
@@ -145,21 +151,63 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "access-permissions".
+ */
+export interface AccessPermission {
+  id: string;
+  role: string | RolePermission;
+  access: (
+    | 'all'
+    | 'create-content-self'
+    | 'read-content-self'
+    | 'update-content-self'
+    | 'delete-content-self'
+    | 'create-content-other'
+    | 'read-content-other'
+    | 'update-content-other'
+    | 'delete-content-other'
+  )[];
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "role-permissions".
+ */
+export interface RolePermission {
+  id: string;
+  title: string;
+  group: 'internal' | 'external';
+  role: 'super-admin' | 'admin' | 'editor' | 'outsource' | 'contributor';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "channels".
+ */
+export interface Channel {
+  id: string;
+  title?: string | null;
+  slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories".
  */
 export interface Category {
   id: string;
   title: string;
-  site: string;
-  parent?: (string | null) | Category;
+  channel: string | Channel;
+  parent?: string | null;
   breadcrumbs?:
     | {
-        doc?: (string | null) | Category;
-        url?: string | null;
-        label?: string | null;
         id?: string | null;
       }[]
     | null;
+  slug?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -429,6 +477,7 @@ export interface Media {
 export interface User {
   id: string;
   name?: string | null;
+  role: string | RolePermission;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -820,6 +869,7 @@ export interface News {
   };
   coverImage?: (string | null) | Media;
   categoriesContent?: (string | Category)[] | null;
+  categories?: (string | Category)[] | null;
   status: 'draft' | 'open' | 'closed';
   Date?: {
     publishedAt?: string | null;
@@ -1014,6 +1064,18 @@ export interface PayloadLockedDocument {
   id: string;
   document?:
     | ({
+        relationTo: 'access-permissions';
+        value: string | AccessPermission;
+      } | null)
+    | ({
+        relationTo: 'role-permissions';
+        value: string | RolePermission;
+      } | null)
+    | ({
+        relationTo: 'channels';
+        value: string | Channel;
+      } | null)
+    | ({
         relationTo: 'categories';
         value: string | Category;
       } | null)
@@ -1101,20 +1163,49 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "access-permissions_select".
+ */
+export interface AccessPermissionsSelect<T extends boolean = true> {
+  role?: T;
+  access?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "role-permissions_select".
+ */
+export interface RolePermissionsSelect<T extends boolean = true> {
+  title?: T;
+  group?: T;
+  role?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "channels_select".
+ */
+export interface ChannelsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories_select".
  */
 export interface CategoriesSelect<T extends boolean = true> {
   title?: T;
-  site?: T;
+  channel?: T;
   parent?: T;
   breadcrumbs?:
     | T
     | {
-        doc?: T;
-        url?: T;
-        label?: T;
         id?: T;
       };
+  slug?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1409,6 +1500,7 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -1439,6 +1531,7 @@ export interface NewsSelect<T extends boolean = true> {
   body?: T;
   coverImage?: T;
   categoriesContent?: T;
+  categories?: T;
   status?: T;
   Date?:
     | T

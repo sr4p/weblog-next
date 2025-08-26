@@ -12,7 +12,10 @@ export const Users: CollectionConfig = {
     update: authenticated,
   },
   admin: {
-    defaultColumns: ['name', 'email'],
+    group: {
+      title: 'การจัดการสิทธิ์การเข้าถึง',
+    },
+    defaultColumns: ['name', 'email', 'role'],
     useAsTitle: 'name',
   },
   auth: true,
@@ -21,6 +24,27 @@ export const Users: CollectionConfig = {
       name: 'name',
       type: 'text',
     },
+    {
+      name: 'role',
+      type: 'relationship',
+      relationTo: 'role-permissions',
+      required: true,
+      admin: {
+        allowEdit: false,
+        allowCreate: false,
+      },
+    },
   ],
+  /*
+
+  internal
+  external
+
+  Super Admin
+  Admin
+  Editor
+  Outsource
+  Contributor
+  */
   timestamps: true,
 }

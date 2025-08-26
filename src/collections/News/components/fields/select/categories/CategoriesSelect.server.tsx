@@ -12,14 +12,17 @@ export const CategoriesSelectServer: SelectFieldServerComponent = async ({
   const categoriesList = await payload.find({
     collection: 'categories',
     where: {
-      site: { equals: collectionSlug },
+      channel: { exists: true },
+      'channel.slug': { equals: collectionSlug },
     },
-    sort: 'sortOrder',
+    populate: {
+      channels: {
+        slug: true,
+      },
+    },
+    sort: 'title',
     limit: 200,
   })
-
-  // console.log('redis->', await payload.redis.client.get('test'))
-  // console.log('solr->', await payload.solr.getSolrClient('news').ping())
 
   return (
     <CategoriesSelectClient
